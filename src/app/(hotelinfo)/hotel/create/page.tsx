@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useMemo, useState, useEffect } from "react";
+import posthog from "posthog-js";
 import type { CreateHotelPayload } from "@/libs/createHotel";
 import type { HotelSpecializations } from "@/interface";
 import Arrow from "@/components/Arrow";
@@ -230,6 +231,7 @@ export default function CreateHotelPage() {
     setSubmitting(true);
     try {
       await createHotelRecache(form, session.user.token);
+      posthog.capture("hotel_created");
       router.push("/hotel");
       router.refresh();
     } catch (err) {

@@ -20,3 +20,4 @@ file_dump/
 /playwright/.auth/
 
 .claude/
+.env.local.example

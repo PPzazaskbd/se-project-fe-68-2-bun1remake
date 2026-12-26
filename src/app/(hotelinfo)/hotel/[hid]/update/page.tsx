@@ -3,6 +3,7 @@
 import { useRouter, useParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useMemo, useState, useEffect } from "react";
+import posthog from "posthog-js";
 import { UpdateHotelPayload } from "@/libs/updateHotel";
 import type { HotelSpecializations } from "@/interface";
 import { updateHotelRecache } from "@/libs/recache";
@@ -257,6 +258,7 @@ export default function UpdateHotelPage() {
     setSubmitting(true);
     try {
       await updateHotelRecache(hid, form, session.user.token);
+      posthog.capture("hotel_updated", { hotel_id: hid });
       router.push("/hotel");
       router.refresh();
     } catch (err) {

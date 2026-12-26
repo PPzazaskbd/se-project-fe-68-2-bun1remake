@@ -7,6 +7,7 @@ import Link from "next/link";
 import { signIn } from "next-auth/react";
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import posthog from "posthog-js";
 
 function LoginForm() {
   const router = useRouter();
@@ -56,6 +57,8 @@ function LoginForm() {
         setIsSubmitting(false);
         return;
       }
+
+      posthog.capture("user_logged_in");
 
       router.push(callbackUrl);
       router.refresh();

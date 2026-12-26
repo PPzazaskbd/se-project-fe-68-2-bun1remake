@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { signOut, useSession } from "next-auth/react";
 import { usePathname } from "next/navigation";
+import posthog from "posthog-js";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import RandomHotelButton from "./RandomHotelButton";
 
@@ -37,6 +38,13 @@ export default function TopMenu() {
   const pathname = usePathname();
   const { data: session } = useSession();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+  const handleSignOut = () => {
+    if (posthog.__loaded) {
+      posthog.reset();
+    }
+    signOut();
+  };
 
   const isAdmin = (session?.user as any)?.role === "admin";
   const bookingsHref = isAdmin ? "/admin" : "/mybooking";
@@ -170,7 +178,7 @@ export default function TopMenu() {
               <span className="hidden h-6 w-px bg-[var(--figma-red-soft)] lg:block" />
               {session ? (
                 <button
-                  onClick={() => signOut()}
+                  onClick={handleSignOut}
                   className="figma-link font-figma-nav"
                 >
                   LOGOUT
@@ -282,7 +290,7 @@ export default function TopMenu() {
 
                 {session ? (
                   <button
-                    onClick={() => signOut()}
+                    onClick={handleSignOut}
                     className="text-left font-figma-nav text-2xl tracking-widest text-[var(--figma-red)]"
                   >
                     LOG OUT —

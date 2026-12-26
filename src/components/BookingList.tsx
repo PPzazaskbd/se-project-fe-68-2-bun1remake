@@ -17,6 +17,7 @@ import {
   getBookings,
   updateBooking,
 } from "@/libs/bookingsApi";
+import posthog from "posthog-js";
 import { type DismissibleNotice as NoticeState, useDismissibleNotice } from "@/libs/useDismissibleNotice";
 
 interface BookingListProps {
@@ -570,6 +571,7 @@ export default function BookingList({
 
     try {
       await deleteBooking(bookingId, token);
+      posthog.capture("booking_deleted", { booking_id: bookingId });
       setBookings((current) => current.filter((item) => item.id !== bookingId));
       setSavedBookingId((current) => (current === bookingId ? null : current));
     } catch (removeError) {
@@ -642,6 +644,13 @@ export default function BookingList({
         guestsChild: editState.guestsChild,
       });
       const normalizedBooking = mapBackendBooking(updatedBooking, hotels);
+      posthog.capture("booking_updated", {
+        booking_id: item.id,
+        hotel_id: item.hotelId,
+        nights,
+        guests_adult: editState.guestsAdult,
+        guests_child: editState.guestsChild,
+      });
 
       setBookings((current) =>
         current.map((booking) =>

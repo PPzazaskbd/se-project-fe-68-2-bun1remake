@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useSession } from "next-auth/react";
+import posthog from "posthog-js";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
@@ -535,6 +536,11 @@ export default function HotelReviews({ hotelId, hotelName }: { hotelId: string; 
       };
 
       const r = await createComment(hotelId, token, payload);
+      posthog.capture("review_submitted", {
+        hotel_id: hotelId,
+        rating,
+        comment_length: payload.comment.length,
+      });
       if (r?.data) {
         const displayName = session?.user?.name || "You";
         const enriched = {
@@ -563,6 +569,7 @@ export default function HotelReviews({ hotelId, hotelName }: { hotelId: string; 
     setDeletingId(id);
     try {
       await deleteComment(id, token);
+      posthog.capture("review_deleted", { hotel_id: hotelId, comment_id: id });
       const rest = comments.filter((c) => c._id !== id);
       setComments(rest);
       setAvg(recalcAvg(rest));

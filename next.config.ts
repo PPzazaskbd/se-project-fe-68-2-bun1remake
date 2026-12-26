@@ -1,11 +1,18 @@
 import type { NextConfig } from "next";
 
+// Proxy to the region in NEXT_PUBLIC_POSTHOG_HOST: us.i.posthog.com or eu.i.posthog.com
+const posthogApiHost = new URL(
+  process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://us.i.posthog.com"
+).hostname;
+const posthogAssetHost = posthogApiHost.replace(".i.posthog.com", "-assets.i.posthog.com");
+
 const cspDirectives = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' data: https://fonts.gstatic.com",
   "img-src 'self' data: blob: https://drive.google.com https://*.googleusercontent.com https://www.transparenttextures.com https://*.vercel.app https://*.utfs.io https://*.ufs.sh https://*.unsplash.com",
+  "worker-src 'self' blob:",
   "connect-src 'self' https://*.vercel.app https://*.uploadthing.com https://*.ingest.uploadthing.com https://*.utfs.io https://*.ufs.sh https://*.unsplash.com",
   "frame-ancestors 'none'",
   "base-uri 'self'",
@@ -61,6 +68,24 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "www.transparenttextures.com" },
     ],
   },
+  async rewrites() {
+    return [
+      {
+        source: "/ingest/static/:path*",
+        destination: `https://${posthogAssetHost}/static/:path*`,
+      },
+      {
+        source: "/ingest/array/:path*",
+        destination: `https://${posthogAssetHost}/array/:path*`,
+      },
+      {
+        source: "/ingest/:path*",
+        destination: `https://${posthogApiHost}/:path*`,
+      },
+    ];
+  },
+  // Required to support PostHog trailing slash API requests
+  skipTrailingSlashRedirect: true,
   async headers() {
     return [
       {

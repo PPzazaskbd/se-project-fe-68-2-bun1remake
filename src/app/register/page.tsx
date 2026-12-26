@@ -7,6 +7,7 @@ import { useDismissibleNotice } from "@/libs/useDismissibleNotice";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
+import posthog from "posthog-js";
 
 function getRecord(value: unknown) {
   return value && typeof value === "object"
@@ -94,6 +95,8 @@ function RegisterForm() {
           payload?.resendAvailableAt,
         ),
       });
+
+      posthog.capture("registration_submitted");
 
       router.push("/verify-otp");
     } catch {

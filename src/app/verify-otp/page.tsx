@@ -12,6 +12,7 @@ import { useDismissibleNotice } from "@/libs/useDismissibleNotice";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import posthog from "posthog-js";
 
 function getRecord(value: unknown) {
   return value && typeof value === "object"
@@ -165,6 +166,8 @@ export default function VerifyOtpPage() {
         return;
       }
 
+      posthog.capture("otp_verified");
+
       clearPendingOtpRegistration();
       router.push(getLoginRedirectHref(pendingRegistration));
       router.refresh();
@@ -203,6 +206,8 @@ export default function VerifyOtpPage() {
         setIsResending(false);
         return;
       }
+
+      posthog.capture("otp_resent");
 
       const nextPendingRegistration =
         updatePendingOtpRegistration(getOtpMetadata(payload)) ?? pendingRegistration;
