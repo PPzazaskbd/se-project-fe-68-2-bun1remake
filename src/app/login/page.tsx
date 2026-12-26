@@ -5,6 +5,7 @@ import { buildAuthHref, getSafeCallbackUrl } from "@/libs/authRedirect";
 import { useDismissibleNotice } from "@/libs/useDismissibleNotice";
 import Link from "next/link";
 import { signIn } from "next-auth/react";
+import posthog from "posthog-js";
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
@@ -57,6 +58,7 @@ function LoginForm() {
         return;
       }
 
+      posthog.capture("user_logged_in");
       router.push(callbackUrl);
       router.refresh();
     } catch {

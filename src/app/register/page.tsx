@@ -5,6 +5,7 @@ import { buildAuthHref, getSafeCallbackUrl } from "@/libs/authRedirect";
 import { savePendingOtpRegistration } from "@/libs/pendingOtpRegistration";
 import { useDismissibleNotice } from "@/libs/useDismissibleNotice";
 import Link from "next/link";
+import posthog from "posthog-js";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 
@@ -95,6 +96,7 @@ function RegisterForm() {
         ),
       });
 
+      posthog.capture("registration_submitted");
       router.push("/verify-otp");
     } catch {
       showNotice({ type: "error", message: "Registration service unavailable." });

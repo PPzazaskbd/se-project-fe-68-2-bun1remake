@@ -1,5 +1,11 @@
 import type { NextConfig } from "next";
 
+// Proxy PostHog through our own domain, following the region in NEXT_PUBLIC_POSTHOG_HOST
+const posthogApiHost = new URL(
+  process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://us.i.posthog.com"
+).hostname;
+const posthogAssetHost = posthogApiHost.replace(".i.posthog.com", "-assets.i.posthog.com");
+
 const cspDirectives = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
@@ -7,6 +13,7 @@ const cspDirectives = [
   "font-src 'self' data: https://fonts.gstatic.com",
   "img-src 'self' data: blob: https://drive.google.com https://*.googleusercontent.com https://www.transparenttextures.com https://*.vercel.app https://*.utfs.io https://*.ufs.sh https://*.unsplash.com",
   "connect-src 'self' https://*.vercel.app https://*.uploadthing.com https://*.ingest.uploadthing.com https://*.utfs.io https://*.ufs.sh https://*.unsplash.com",
+  "worker-src 'self' blob:",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -51,6 +58,24 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  async rewrites() {
+    return [
+      {
+        source: "/ingest/static/:path*",
+        destination: `https://${posthogAssetHost}/static/:path*`,
+      },
+      {
+        source: "/ingest/array/:path*",
+        destination: `https://${posthogAssetHost}/array/:path*`,
+      },
+      {
+        source: "/ingest/:path*",
+        destination: `https://${posthogApiHost}/:path*`,
+      },
+    ];
+  },
+  // Required to support PostHog trailing slash API requests
+  skipTrailingSlashRedirect: true,
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "drive.google.com" },

@@ -1,5 +1,6 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 import { buildBackendUrl } from "@/libs/backendApiBase";
+import { flushPosthogLogs, logError, logInfo } from "@/libs/posthogLogs";
 
 function getAuthorizationHeader(request: NextRequest) {
   return request.headers.get("authorization");
@@ -67,8 +68,17 @@ export async function POST(request: NextRequest) {
     });
     const payload = await response.json().catch(() => null);
 
+    if (response.ok) {
+      logInfo("Booking created via backend", { status: response.status });
+    } else {
+      logError("Backend rejected booking creation", { status: response.status });
+    }
+    after(flushPosthogLogs);
+
     return jsonResponse(payload, response.status, "Failed to create booking.");
   } catch {
+    logError("Booking service unavailable on create", { route: "/api/bookings" });
+    after(flushPosthogLogs);
     return NextResponse.json(
       { message: "Booking service unavailable." },
       { status: 502 },

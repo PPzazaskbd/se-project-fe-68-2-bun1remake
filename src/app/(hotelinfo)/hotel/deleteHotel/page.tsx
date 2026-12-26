@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react"; 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
+import posthog from "posthog-js";
 import { deleteHotelRecache } from "@/libs/recache";
 
 export default function DeleteHotelPage() {
@@ -42,6 +43,7 @@ export default function DeleteHotelPage() {
         try {
             setIsDeleting(true);
             await deleteHotelRecache(id, session.user.token);
+            posthog.capture("hotel_deleted", { hotel_id: id });
             router.push("/hotel");
         } catch (error) {
             console.error(error);

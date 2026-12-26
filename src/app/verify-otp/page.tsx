@@ -10,6 +10,7 @@ import {
 } from "@/libs/pendingOtpRegistration";
 import { useDismissibleNotice } from "@/libs/useDismissibleNotice";
 import Link from "next/link";
+import posthog from "posthog-js";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -165,6 +166,7 @@ export default function VerifyOtpPage() {
         return;
       }
 
+      posthog.capture("email_verified");
       clearPendingOtpRegistration();
       router.push(getLoginRedirectHref(pendingRegistration));
       router.refresh();

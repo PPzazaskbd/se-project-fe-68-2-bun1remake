@@ -10,6 +10,7 @@ import { HotelItem } from "@/interface";
 import { calculateNights, getTodayIsoDate } from "@/libs/bookingStorage";
 import { buildDateRangeHref, getDateRangeFromSearchParams } from "@/libs/dateRangeParams";
 import { createBooking } from "@/libs/bookingsApi";
+import posthog from "posthog-js";
 
 interface BookingFormProps {
   hotels: HotelItem[];
@@ -217,6 +218,13 @@ export default function BookingForm({ hotels }: BookingFormProps) {
         roomNumber,
         guestsAdult,
         guestsChild,
+      });
+      posthog.capture("booking_created", {
+        hotel_id: submissionHotelId,
+        nights,
+        guests_adult: guestsAdult,
+        guests_child: guestsChild,
+        total_price: total,
       });
       await update({
         user: {
